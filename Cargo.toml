@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = [ 
+    "scattered-collect", 
+    "scattered-collect-proc-macro", 
+]
+default-members = [
+    "scattered-collect", 
+    "scattered-collect-proc-macro", 
+]
+exclude = []
+
+[workspace.package]
+authors = ["Matt Mastracci <matthew@mastracci.com>"]
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/mmastrac/scattered-collect"
+
+[workspace.dependencies]
+scattered-collect-proc-macro = { path = "scattered-collect-proc-macro" }
