@@ -7,8 +7,8 @@ license = "Apache-2.0 OR MIT"
 repository = "https://github.com/mmastrac/scattered-collect"
 
 [dependencies]
-link-section = { version = "0.0.7" }
-ctor = { version = "0.8.0" }
+link-section.workspace = true
+ctor = { version = "0.9.1" }
 scattered-collect-proc-macro = { path = "../scattered-collect-proc-macro" }
 xxhash-rust = { version = "0.8.15", features = ["xxh3", "const_xxh3"] }
 

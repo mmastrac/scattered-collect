@@ -2,9 +2,11 @@ mod hash;
 // mod map;
 mod slice;
 mod sorted_slice;
+mod sorted_referenced_slice;
 
 pub use slice::ScatteredSlice;
 pub use sorted_slice::ScatteredSortedSlice;
+pub use sorted_referenced_slice::{RefSlot, ScatteredSortedReferencedSlice, initialize_scattered_sorted_referenced_slice};
 
 #[doc(hidden)]
 #[macro_export]
@@ -47,6 +49,10 @@ macro_rules! __gather_parse {
 pub mod __support {
     pub use crate::__gather_parse as gather_parse;
     pub use crate::__scatter_parse as scatter_parse;
+
+    pub use scattered_collect_proc_macro::ident_concat;
+    pub use link_section;
+    pub use ctor;
 }
 
 pub mod declarative {

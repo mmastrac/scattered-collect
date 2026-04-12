@@ -1,7 +1,7 @@
 use scattered_collect::{gather, scatter, ScatteredSortedSlice};
 
-#[gather]
-pub static COLLECTION: ScatteredSortedSlice<fn()> = ScatteredSortedSlice::new();
+// #[gather]
+// pub static COLLECTION: ScatteredSortedSlice<fn()> = ScatteredSortedSlice::new();
 
 #[scatter(COLLECTION)]
 fn my_function() {

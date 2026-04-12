@@ -17,3 +17,7 @@ repository = "https://github.com/mmastrac/scattered-collect"
 
 [workspace.dependencies]
 scattered-collect-proc-macro = { path = "scattered-collect-proc-macro" }
+link-section = { version = "0.0.12" }
+
+[patch.crates-io]
+link-section = { path = "../rust-ctor/link-section" }

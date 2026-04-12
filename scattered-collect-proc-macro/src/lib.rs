@@ -100,3 +100,32 @@ fn generate(
 
     invoke
 }
+
+/// Concatenate two identifiers.
+#[proc_macro]
+pub fn ident_concat(item: TokenStream) -> TokenStream {
+    let mut item = item.into_iter();
+    let Some(TokenTree::Group(pre_group)) = item.next() else {
+        panic!("pre_group: Expected a group");
+    };
+    let Some(TokenTree::Group(name_group)) = item.next() else {
+        panic!("name_group: Expected a group");
+    };
+    let Some(TokenTree::Group(post_group)) = item.next() else {
+        panic!("post_group: Expected a group");
+    };
+
+    let mut item = name_group.stream().into_iter();
+    let mut name = String::new();
+    while let Some(TokenTree::Ident(ident)) = item.next() {
+        name.push_str(&ident.to_string());
+    }
+
+    let mut output = pre_group.stream();
+    output.extend([TokenTree::Ident(Ident::new(
+        &name,
+        Span::call_site(),
+    ))]);
+    output.extend(post_group.stream());
+    output
+}
