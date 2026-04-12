@@ -1,12 +1,15 @@
 mod hash;
 // mod map;
+mod referenced_slice;
 mod slice;
 mod sorted_slice;
 mod sorted_referenced_slice;
+mod ref_impl;
 
 pub use slice::ScatteredSlice;
-pub use sorted_slice::ScatteredSortedSlice;
-pub use sorted_referenced_slice::{RefSlot, ScatteredSortedReferencedSlice, initialize_scattered_sorted_referenced_slice};
+pub use referenced_slice::ScatteredReferencedSlice;
+pub use sorted_slice::{ScatteredSortedSlice, initialize_scattered_sorted_slice};
+pub use sorted_referenced_slice::{Ref, ScatteredSortedReferencedSlice, initialize_scattered_sorted_referenced_slice};
 
 #[doc(hidden)]
 #[macro_export]

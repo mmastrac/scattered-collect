@@ -14,11 +14,11 @@ pub struct ScatteredSortedSlice<T: Ord + 'static> {
 }
 
 impl<T: Ord + 'static> ScatteredSortedSlice<T> {
-    pub const fn len(&self) -> usize {
+    pub fn len(&self) -> usize {
         self.data.len()
     }
 
-    pub const fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool {
         self.data.is_empty()
     }
 

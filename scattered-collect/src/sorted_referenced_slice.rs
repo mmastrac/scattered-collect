@@ -15,11 +15,11 @@ pub struct ScatteredSortedReferencedSlice<T: Ord + 'static> {
 }
 
 impl<T: Ord + 'static> ScatteredSortedReferencedSlice<T> {
-    pub const fn len(&self) -> usize {
+    pub fn len(&self) -> usize {
         self.data.len()
     }
 
-    pub const fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool {
         self.data.is_empty()
     }
 
@@ -54,54 +54,28 @@ impl<T: Ord + 'static> ::core::iter::IntoIterator for &'static ScatteredSortedRe
 /// not known until after initialization, referencing an item in the slice
 /// requires an indirect load.
 #[repr(C)]
-pub struct RefSlot<T> {
+pub struct Ref<T> {
     tag: u32,
     ptr: UnsafeCell<*const T>,
 }
 
-unsafe impl<T: Sync> Sync for RefSlot<T> {}
-
-impl<T> RefSlot<T> {
-    pub const fn new(tag: u32, ptr: *const T) -> Self {
-        Self {
-            tag,
-            ptr: UnsafeCell::new(ptr),
-        }
-    }
-}
-
-impl<T> ::core::ops::Deref for RefSlot<T> {
+impl<T> ::core::ops::Deref for Ref<T> {
     type Target = T;
     fn deref(&self) -> &T {
         unsafe { &**self.ptr.get() }
     }
 }
 
-impl<T: ::core::fmt::Debug> ::core::fmt::Debug for RefSlot<T> {
-    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
-        ::core::ops::Deref::deref(self).fmt(f)
+impl <T> Ref<T> {
+    pub const fn new(ptr: *const T) -> Self {
+        Self {
+            tag: 0,
+            ptr: UnsafeCell::new(ptr),
+        }
     }
 }
 
-impl<T: PartialEq> PartialEq for RefSlot<T> {
-    fn eq(&self, other: &Self) -> bool {
-        ::core::ops::Deref::deref(self) == ::core::ops::Deref::deref(other)
-    }
-}
-
-impl<T: Eq> Eq for RefSlot<T> {}
-
-impl<T: PartialOrd> PartialOrd for RefSlot<T> {
-    fn partial_cmp(&self, other: &Self) -> Option<::core::cmp::Ordering> {
-        ::core::ops::Deref::deref(self).partial_cmp(::core::ops::Deref::deref(other))
-    }
-}
-
-impl<T: Ord> Ord for RefSlot<T> {
-    fn cmp(&self, other: &Self) -> ::core::cmp::Ordering {
-        ::core::ops::Deref::deref(self).cmp(::core::ops::Deref::deref(other))
-    }
-}
+crate::ref_impl::__ref!(Ref<T>);
 
 /// Phase 2: sort `main` by `T`, applying the same swap pattern to `refs`.
 fn co_sort_unstable_by_main<T: Ord, R>(main: &mut [T], refs: &mut [R]) {
@@ -152,7 +126,7 @@ fn co_sort_unstable_by_main<T: Ord, R>(main: &mut [T], refs: &mut [R]) {
 /// unique target addresses, and that this runs exactly once before any
 /// concurrent read of `refs` through [`RefSlot::deref`].
 #[doc(hidden)]
-pub unsafe fn initialize_scattered_sorted_referenced_slice<T: Ord>(main: &mut [T], refs: &mut [RefSlot<T>]) {
+pub unsafe fn initialize_scattered_sorted_referenced_slice<T: Ord>(main: &mut [T], refs: &mut [Ref<T>]) {
     assert_eq!(main.len(), refs.len());
     let n = main.len();
     if n == 0 {
@@ -197,7 +171,7 @@ macro_rules! __sorted_referenced_slice {
             $crate::__support::link_section::declarative::section!(
                 #[section(aux = $name, no_macro)]
                 pub static REFS: $crate::__support::link_section::TypedSection<
-                    $crate::sorted_referenced_slice::RefSlot<$ty>
+                    $crate::sorted_referenced_slice::Ref<$ty>
                 >;
             );
             $crate::__support::ctor::declarative::ctor!(#[ctor(unsafe)] unsafe fn __sorted_referenced_slice_init() {
@@ -230,13 +204,13 @@ macro_rules! __sorted_referenced_slice {
     };
     (@scatter ($collection:ident => $vis:vis $name:ident: $ty:ty = $expr:expr)) => {
         $crate::__support::link_section::declarative::in_section!(
-            #[in_section(unsafe, type = $crate::sorted_referenced_slice::RefSlot<$ty>, name = REFS, aux = $collection)]
-            pub static $name: $crate::sorted_referenced_slice::RefSlot<$ty> = {
+            #[in_section(unsafe, type = $crate::sorted_referenced_slice::Ref<$ty>, name = REFS, aux = $collection)]
+            pub static $name: $crate::sorted_referenced_slice::Ref<$ty> = {
                 $crate::__support::link_section::declarative::in_section!(
                     #[in_section(unsafe, type = $ty, name = $collection)]
                     pub static $name: $ty = $expr;
                 );
-                $crate::sorted_referenced_slice::RefSlot::new(0, core::ptr::from_ref(&$name))
+                $crate::sorted_referenced_slice::Ref::new(core::ptr::from_ref(&$name))
             };
         );
     };
