@@ -16,7 +16,7 @@ license = "Apache-2.0 OR MIT"
 repository = "https://github.com/mmastrac/scattered-collect"
 
 [workspace.dependencies]
-scattered-collect-proc-macro = { path = "scattered-collect-proc-macro" }
+scattered-collect-proc-macro = { version = "0.1.0", path = "scattered-collect-proc-macro" }
 link-section = { version = "0.0.12" }
 
 [patch.crates-io]
